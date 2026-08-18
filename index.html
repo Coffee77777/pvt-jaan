@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>For You, Always</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #fdf8f3;
+    --blush: #f0d6d0;
+    --rose: #c5687c;
+    --dusty: #8b4a5a;
+    --gold: #c9a96e;
+    --deep: #1a0a0e;
+    --lilac: #d4b8d8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--deep);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── PASSWORD GATE ── */
+  #gate {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--deep);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  #gate.unlocked {
+    opacity: 0; transform: scale(1.04); pointer-events: none;
+  }
+
+  .gate-inner {
+    text-align: center;
+    animation: gateIn 1.2s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes gateIn {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .gate-lily {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+
+  .gate-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px,6vw,52px);
+    font-weight: 300;
+    color: #fff;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .gate-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,.4);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .gate-input-wrap {
+    position: relative;
+    width: 280px;
+    margin: 0 auto 16px;
+  }
+  .gate-input {
+    width: 100%;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 100px;
+    padding: 16px 56px 16px 24px;
+    font-size: 16px;
+    color: #fff;
+    letter-spacing: 4px;
+    outline: none;
+    transition: border-color .3s, background .3s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .gate-input::placeholder { color: rgba(255,255,255,.25); letter-spacing: 2px; }
+  .gate-input:focus {
+    border-color: var(--rose);
+    background: rgba(255,255,255,.1);
+  }
+
+  .gate-btn {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--rose);
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .3s, transform .2s;
+  }
+  .gate-btn:hover { background: var(--dusty); transform: translateY(-50%) scale(1.08); }
+  .gate-btn svg { width: 16px; height: 16px; fill: #fff; }
+
+  .gate-error {
+    font-size: 12px; color: #f87171; letter-spacing: 1px;
+    min-height: 18px; transition: opacity .3s;
+    opacity: 0;
+  }
+  .gate-error.show { opacity: 1; }
+
+  /* ── PETALS ── */
+  #petals-canvas {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    opacity: 0; transition: opacity 1.5s ease;
+  }
+  #petals-canvas.visible { opacity: 1; }
+
+  /* ── MAIN CONTENT ── */
+  #main { opacity: 0; transition: opacity 1.2s ease; position: relative; z-index: 1; }
+  #main.visible { opacity: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 60px 24px;
+    position: relative;
+  }
+
+  .hero-date {
+    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--rose); margin-bottom: 28px;
+    opacity: 0; animation: fadeUp .8s .3s forwards;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px,10vw,110px);
+    font-weight: 300;
+    line-height: .9;
+    color: var(--deep);
+    margin-bottom: 24px;
+    opacity: 0; animation: fadeUp .9s .5s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--rose);
+  }
+  .hero-sub {
+    font-size: clamp(14px,2.5vw,18px);
+    font-weight: 300;
+    color: #6b4a52;
+    letter-spacing: 1px;
+    max-width: 400px;
+    line-height: 1.7;
+    opacity: 0; animation: fadeUp .9s .7s forwards;
+  }
+  .hero-dino {
+    font-size: 40px;
+    display: block;
+    margin-top: 32px;
+    opacity: 0; animation: fadeUp .9s .9s forwards;
+  }
+  .scroll-hint {
+    position: absolute; bottom: 40px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0; animation: fadeUp .9s 1.4s forwards;
+    color: rgba(0,0,0,.3); font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  }
+  .scroll-hint .line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, rgba(0,0,0,.3), transparent);
+    animation: scrollLine 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    0%,100% { transform: scaleY(1); opacity: .4; }
+    50%      { transform: scaleY(.5); opacity: 1; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 40px; margin: 60px auto;
+    max-width: 700px;
+  }
+  .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--blush), transparent); }
+  .divider-icon { font-size: 18px; color: var(--rose); }
+
+  /* ── COLLAGE ── */
+  .collage-section {
+    padding: 0 24px 80px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .collage-label {
+    text-align: center;
+    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--rose); margin-bottom: 48px;
+  }
+
+  .mosaic {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: 80px;
+  }
+
+  /* 15 photos — cinematic mosaic layout */
+  .tile { overflow: hidden; border-radius: 16px; position: relative; cursor: pointer; }
+  .tile img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .6s cubic-bezier(.25,.46,.45,.94), filter .4s;
+    filter: brightness(.96) saturate(1.05);
+  }
+  .tile:hover img { transform: scale(1.07); filter: brightness(1.02) saturate(1.1); }
+
+  .tile::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(197,104,124,.12) 0%, transparent 60%);
+    opacity: 0; transition: opacity .4s;
+  }
+  .tile:hover::after { opacity: 1; }
+
+  /* Layout: each tile = col-start / col-end / row-start / row-end */
+  .t1  { grid-column: 1/6;   grid-row: 1/5; }
+  .t2  { grid-column: 6/10;  grid-row: 1/4; }
+  .t3  { grid-column: 10/13; grid-row: 1/4; }
+  .t4  { grid-column: 1/4;   grid-row: 5/9; }
+  .t5  { grid-column: 4/8;   grid-row: 4/8; }
+  .t6  { grid-column: 8/13;  grid-row: 4/7; }
+  .t7  { grid-column: 6/10;  grid-row: 7/11; }
+  .t8  { grid-column: 10/13; grid-row: 7/11; }
+  .t9  { grid-column: 1/5;   grid-row: 9/13; }
+  .t10 { grid-column: 5/8;   grid-row: 11/15; }
+  .t11 { grid-column: 8/13;  grid-row: 11/15; }
+  .t12 { grid-column: 1/5;   grid-row: 13/17; }
+  .t13 { grid-column: 5/9;   grid-row: 15/18; }
+  .t14 { grid-column: 9/13;  grid-row: 15/18; }
+  .t15 { grid-column: 1/13;  grid-row: 17/20; }
+
+  .tile { opacity: 0; transform: translateY(30px); transition: opacity .7s, transform .7s, box-shadow .4s; }
+  .tile.revealed { opacity: 1; transform: translateY(0); }
+  .tile:hover { box-shadow: 0 20px 60px rgba(197,104,124,.25); }
+
+  /* ── LETTER SECTION ── */
+  .letter-section {
+    max-width: 720px; margin: 0 auto;
+    padding: 80px 32px 120px;
+    position: relative;
+  }
+
+  .letter-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(240,214,208,.35) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .letter-label {
+    text-align: center; font-size: 11px; letter-spacing: 5px;
+    text-transform: uppercase; color: var(--rose); margin-bottom: 56px;
+  }
+
+  .letter-opener {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(34px,6vw,58px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--deep);
+    text-align: center;
+    line-height: 1.1;
+    margin-bottom: 56px;
+    opacity: 0; transform: translateY(24px);
+    transition: opacity .9s, transform .9s;
+  }
+  .letter-opener.revealed { opacity: 1; transform: translateY(0); }
+
+  .letter-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(18px,2.5vw,22px);
+    font-weight: 300;
+    line-height: 1.9;
+    color: #3a1a22;
+    text-align: center;
+  }
+
+  .letter-para {
+    margin-bottom: 36px;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity .9s, transform .9s;
+  }
+  .letter-para.revealed { opacity: 1; transform: translateY(0); }
+
+  .letter-para em { color: var(--rose); font-style: italic; }
+  .letter-para strong { font-weight: 600; }
+
+  .letter-rituals {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+    margin: 40px 0;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity .9s, transform .9s;
+  }
+  .letter-rituals.revealed { opacity: 1; transform: translateY(0); }
+
+  .ritual-chip {
+    background: linear-gradient(135deg, #fce8ec, #f9d8e0);
+    border: 1px solid rgba(197,104,124,.25);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-size: 13px;
+    color: var(--dusty);
+    letter-spacing: 1px;
+    font-weight: 500;
+  }
+
+  .letter-prayer {
+    background: linear-gradient(135deg, rgba(240,214,208,.4), rgba(212,184,216,.3));
+    border-left: 3px solid var(--rose);
+    border-radius: 0 16px 16px 0;
+    padding: 28px 36px;
+    text-align: left;
+    font-size: clamp(17px,2.4vw,21px) !important;
+    line-height: 2 !important;
+    color: var(--dusty) !important;
+  }
+
+  .letter-sign {
+    text-align: center; margin-top: 60px;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity .9s, transform .9s;
+  }
+  .letter-sign.revealed { opacity: 1; transform: translateY(0); }
+  .letter-sign .sig-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px,5vw,46px);
+    font-style: italic; font-weight: 300;
+    color: var(--rose);
+  }
+  .letter-sign .sig-sub {
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(0,0,0,.3); margin-top: 8px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 60px 24px;
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(0,0,0,.25);
+  }
+  footer span { color: var(--rose); }
+
+  /* ── LIGHTBOX ── */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 8888;
+    background: rgba(10,2,5,.92);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .4s;
+    backdrop-filter: blur(10px);
+  }
+  #lightbox.open { opacity: 1; pointer-events: all; }
+  #lightbox img {
+    max-width: 90vw; max-height: 88vh;
+    border-radius: 12px;
+    object-fit: contain;
+    transform: scale(.94); transition: transform .4s cubic-bezier(.16,1,.3,1);
+    box-shadow: 0 40px 120px rgba(0,0,0,.6);
+  }
+  #lightbox.open img { transform: scale(1); }
+  #lb-close {
+    position: absolute; top: 24px; right: 28px;
+    background: none; border: none; color: rgba(255,255,255,.6);
+    font-size: 32px; cursor: pointer; transition: color .2s;
+  }
+  #lb-close:hover { color: #fff; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .mosaic {
+      grid-template-columns: repeat(6, 1fr);
+      grid-auto-rows: 60px;
+    }
+    .t1  { grid-column: 1/4; grid-row: 1/5; }
+    .t2  { grid-column: 4/7; grid-row: 1/4; }
+    .t3  { grid-column: 1/4; grid-row: 5/8; }
+    .t4  { grid-column: 4/7; grid-row: 4/8; }
+    .t5  { grid-column: 1/7; grid-row: 8/12; }
+    .t6  { grid-column: 1/4; grid-row: 12/15; }
+    .t7  { grid-column: 4/7; grid-row: 12/15; }
+    .t8  { grid-column: 1/4; grid-row: 15/19; }
+    .t9  { grid-column: 4/7; grid-row: 15/19; }
+    .t10 { grid-column: 1/7; grid-row: 19/22; }
+    .t11 { grid-column: 1/4; grid-row: 22/26; }
+    .t12 { grid-column: 4/7; grid-row: 22/26; }
+    .t13 { grid-column: 1/4; grid-row: 26/30; }
+    .t14 { grid-column: 4/7; grid-row: 26/30; }
+    .t15 { grid-column: 1/7; grid-row: 30/33; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="gate">
+  <div class="gate-inner">
+    <span class="gate-lily">🌸</span>
+    <h1 class="gate-title">Only for you</h1>
+    <p class="gate-sub">Enter your secret</p>
+    <div class="gate-input-wrap">
+      <input id="pwInput" class="gate-input" type="password" placeholder="password" autocomplete="off"/>
+      <button class="gate-btn" onclick="unlock()" aria-label="Unlock">
+        <svg viewBox="0 0 24 24"><path d="M5 12l5 5L19 7"/></svg>
+      </button>
+    </div>
+    <p id="gateErr" class="gate-error">That's not it, love. Try again.</p>
+  </div>
+</div>
+
+<!-- PETAL CANVAS -->
+<canvas id="petals-canvas"></canvas>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-date">Since the very beginning · Five years of us</p>
+    <h1 class="hero-title">My <em>favourite</em><br/>human</h1>
+    <p class="hero-sub">For the one who taught me what it means to truly love someone.</p>
+    <span class="hero-dino">🦕</span>
+    <div class="scroll-hint">
+      <div class="line"></div>
+      scroll
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-icon">🌸</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- COLLAGE -->
+  <section class="collage-section">
+    <p class="collage-label">Us &nbsp;·&nbsp; A few frames of forever</p>
+    <div class="mosaic">
+      <div class="tile t1"  onclick="openLB('photos/p01.jpg')"><img src="photos/p01.jpg" alt=""/></div>
+      <div class="tile t2"  onclick="openLB('photos/p02.jpg')"><img src="photos/p02.jpg" alt=""/></div>
+      <div class="tile t3"  onclick="openLB('photos/p03.jpg')"><img src="photos/p03.jpg" alt=""/></div>
+      <div class="tile t4"  onclick="openLB('photos/p04.jpg')"><img src="photos/p04.jpg" alt=""/></div>
+      <div class="tile t5"  onclick="openLB('photos/p05.jpg')"><img src="photos/p05.jpg" alt=""/></div>
+      <div class="tile t6"  onclick="openLB('photos/p06.jpg')"><img src="photos/p06.jpg" alt=""/></div>
+      <div class="tile t7"  onclick="openLB('photos/p07.jpg')"><img src="photos/p07.jpg" alt=""/></div>
+      <div class="tile t8"  onclick="openLB('photos/p08.jpg')"><img src="photos/p08.jpg" alt=""/></div>
+      <div class="tile t9"  onclick="openLB('photos/p09.jpg')"><img src="photos/p09.jpg" alt=""/></div>
+      <div class="tile t10" onclick="openLB('photos/p10.jpg')"><img src="photos/p10.jpg" alt=""/></div>
+      <div class="tile t11" onclick="openLB('photos/p11.jpg')"><img src="photos/p11.jpg" alt=""/></div>
+      <div class="tile t12" onclick="openLB('photos/p12.jpg')"><img src="photos/p12.jpg" alt=""/></div>
+      <div class="tile t13" onclick="openLB('photos/p13.jpg')"><img src="photos/p13.jpg" alt=""/></div>
+      <div class="tile t14" onclick="openLB('photos/p14.jpg')"><img src="photos/p14.jpg" alt=""/></div>
+      <div class="tile t15" onclick="openLB('photos/p15.jpg')"><img src="photos/p15.jpg" alt=""/></div>
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-icon">🌷</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- LETTER -->
+  <section class="letter-section">
+    <div class="letter-bg"></div>
+    <p class="letter-label">A letter &nbsp;·&nbsp; Long overdue</p>
+
+    <h2 class="letter-opener">Hey, my dinosaur.</h2>
+
+    <div class="letter-body">
+
+      <p class="letter-para">
+        Five years. Five whole years of good mornings and goodnights, of <em>jsk</em> and <em>jj</em>,
+        of <em>ily</em> and <em>sd</em> and <em>tc</em> — every little word that became our own private language.
+        Every ritual we built together without even realising we were building something forever.
+      </p>
+
+      <p class="letter-para">
+        You came into my life and quietly rearranged everything that mattered.
+        The way I dress, the things I care about, the way I see beauty in details —
+        <em>that's all you.</em> You shaped me into someone I'm actually proud of,
+        and I don't think I've ever told you that clearly enough.
+      </p>
+
+      <p class="letter-para">
+        I know I haven't always been easy. I know there have been moments where I was
+        difficult and stubborn and unfair, and I am <strong>genuinely sorry</strong> for every single one of them.
+        You deserved better in those moments, and you stayed anyway — that kind of loyalty
+        is something I will spend the rest of my life trying to be worthy of.
+      </p>
+
+      <p class="letter-para">
+        I remember when I brought you lilies and you looked at me like I had finally figured something out.
+        Roses are beautiful — but lilies are <em>you</em>. Soft and full and quietly extraordinary.
+        I think about that moment a lot.
+      </p>
+
+      <div class="letter-rituals">
+        <span class="ritual-chip">Good morning 🌤</span>
+        <span class="ritual-chip">Good night 🌙</span>
+        <span class="ritual-chip">jsk ❤️</span>
+        <span class="ritual-chip">jj 🤍</span>
+        <span class="ritual-chip">ily</span>
+        <span class="ritual-chip">sd 💤</span>
+        <span class="ritual-chip">tc 🫶</span>
+        <span class="ritual-chip">hugs n kisses 🫂</span>
+      </div>
+
+      <p class="letter-para">
+        These little things — they're not small to me. They are the <em>whole thing.</em>
+        They are the proof that we exist in each other's day, every single day,
+        no matter what. That's not something everyone gets. We got it.
+      </p>
+
+      <p class="letter-para">
+        I want you to know, no matter what the future looks like, no matter how far life takes us
+        or how complicated things get — <strong>this bond will never end.</strong>
+        You are woven into who I am now. That doesn't unravel.
+      </p>
+
+      <p class="letter-para">
+        And even in my most unconscious moments — in that quiet space before sleep takes over —
+        I find myself praying for us. My secret wish to God, the one I've never said out loud until now:
+      </p>
+
+      <p class="letter-para letter-prayer">
+        <em>"Thank you for giving me Dhrash.<br/>
+        If she wasn't there, I would not be what I am today —<br/>
+        not even close. She is my always go-to person.<br/>
+        Please, never take her away from me."</em>
+      </p>
+
+      <p class="letter-para" style="font-style:italic; font-size: 1.1em;">
+        Thank you for being my favourite human.<br/>
+        Thank you for staying.<br/>
+        Thank you for <em>you.</em>
+      </p>
+
+    </div>
+
+    <div class="letter-sign">
+      <div class="sig-name">Always yours 🌸</div>
+      <p class="sig-sub">with everything I have, forever</p>
+    </div>
+  </section>
+
+  <footer>
+    Made with <span>♥</span> &nbsp;·&nbsp; Just for you
+  </footer>
+
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLB()">
+  <button id="lb-close" onclick="closeLB()">×</button>
+  <img id="lb-img" src="" alt=""/>
+</div>
+
+<script>
+// ── PASSWORD ──────────────────────────────────────────────────────
+const PASS = 'Dhrashz';
+let unlocked = false;
+
+document.getElementById('pwInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') unlock();
+});
+
+function unlock() {
+  const val = document.getElementById('pwInput').value;
+  const err = document.getElementById('gateErr');
+  if (val === PASS) {
+    document.getElementById('gate').classList.add('unlocked');
+    setTimeout(() => {
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('main').classList.add('visible');
+      document.getElementById('petals-canvas').classList.add('visible');
+      unlocked = true;
+      startPetals();
+      initScrollReveal();
+    }, 850);
+  } else {
+    err.classList.add('show');
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').style.borderColor = '#f87171';
+    setTimeout(() => {
+      err.classList.remove('show');
+      document.getElementById('pwInput').style.borderColor = '';
+    }, 2200);
+  }
+}
+
+// ── PETALS ────────────────────────────────────────────────────────
+function startPetals() {
+  const canvas = document.getElementById('petals-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, petals = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const COLORS = ['#f4a7b4','#f9cdd6','#e8a0b0','#fde2e8','#d4b8d8','#c9a96e'];
+  const SHAPES = ['circle','petal'];
+
+  function mkPetal() {
+    return {
+      x: Math.random() * W,
+      y: -20,
+      r: 4 + Math.random() * 7,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      shape: SHAPES[Math.floor(Math.random() * 2)],
+      vx: (Math.random() - .5) * .8,
+      vy: .6 + Math.random() * 1.2,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - .5) * .05,
+      opacity: .5 + Math.random() * .4,
+      swing: Math.random() * Math.PI * 2,
+      swingSpeed: .015 + Math.random() * .02,
+    };
+  }
+
+  function drawPetal(p) {
+    ctx.save();
+    ctx.globalAlpha = p.opacity;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    if (p.shape === 'circle') {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.r, p.r * .6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(0, -p.r);
+      ctx.bezierCurveTo(p.r*.8, -p.r*.5, p.r*.8, p.r*.5, 0, p.r);
+      ctx.bezierCurveTo(-p.r*.8, p.r*.5, -p.r*.8, -p.r*.5, 0, -p.r);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  let frame = 0;
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    frame++;
+    if (frame % 18 === 0 && petals.length < 55) petals.push(mkPetal());
+
+    petals = petals.filter(p => p.y < H + 30);
+    petals.forEach(p => {
+      p.swing += p.swingSpeed;
+      p.x += p.vx + Math.sin(p.swing) * .6;
+      p.y += p.vy;
+      p.rot += p.rotSpeed;
+      drawPetal(p);
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+// ── SCROLL REVEAL ─────────────────────────────────────────────────
+function initScrollReveal() {
+  const tiles = document.querySelectorAll('.tile');
+  const reveals = document.querySelectorAll('.letter-opener, .letter-para, .letter-rituals, .letter-sign');
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  tiles.forEach((t, i) => {
+    t.style.transitionDelay = (i * 60) + 'ms';
+    io.observe(t);
+  });
+  reveals.forEach(el => io.observe(el));
+}
+
+// ── LIGHTBOX ──────────────────────────────────────────────────────
+function openLB(src) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLB() {
+  document.getElementById('lightbox').classList.remove('open');
+  setTimeout(() => { document.getElementById('lb-img').src = ''; }, 400);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLB(); });
+</script>
+</body>
+</html>
