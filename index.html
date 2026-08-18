@@ -364,6 +364,39 @@
   }
 
   /* ── FOOTER ── */
+  /* ── MUSIC TOGGLE ── */
+  #musicBtn {
+    position: fixed; top: 20px; right: 20px; z-index: 7777;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255,255,255,.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(197,104,124,.25);
+    box-shadow: 0 4px 20px rgba(197,104,124,.2);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .3s, transform .2s, box-shadow .3s;
+    opacity: 0; pointer-events: none;
+  }
+  #musicBtn.visible { opacity: 1; pointer-events: all; }
+  #musicBtn:hover { background: #fff; transform: scale(1.1); box-shadow: 0 6px 28px rgba(197,104,124,.35); }
+  #musicBtn svg { width: 18px; height: 18px; }
+  #musicBtn .icon-on  { display: block; }
+  #musicBtn .icon-off { display: none; }
+  #musicBtn.muted .icon-on  { display: none; }
+  #musicBtn.muted .icon-off { display: block; }
+
+  /* ripple animation on button */
+  #musicBtn::before {
+    content: ''; position: absolute; inset: -4px;
+    border-radius: 50%; border: 1.5px solid rgba(197,104,124,.4);
+    animation: ripplePulse 2s ease-out infinite;
+    opacity: 0;
+  }
+  #musicBtn.muted::before { animation: none; opacity: 0; }
+  @keyframes ripplePulse {
+    0%   { transform: scale(1); opacity: .6; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
   footer {
     text-align: center; padding: 60px 24px;
     font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
@@ -426,6 +459,24 @@
 </style>
 </head>
 <body>
+
+<!-- AUDIO -->
+<audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
+<!-- MUSIC TOGGLE -->
+<button id="musicBtn" aria-label="Toggle music" onclick="toggleMusic()">
+  <!-- playing icon -->
+  <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="#c5687c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 18V5l12-2v13"/>
+    <circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+  </svg>
+  <!-- muted icon -->
+  <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 18V5l12-2v13"/>
+    <circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+    <line x1="2" y1="2" x2="22" y2="22"/>
+  </svg>
+</button>
 
 <!-- PASSWORD GATE -->
 <div id="gate">
@@ -620,6 +671,7 @@ function unlock() {
       unlocked = true;
       startPetals();
       initScrollReveal();
+      startMusic();
     }, 850);
   } else {
     err.classList.add('show');
@@ -629,6 +681,37 @@ function unlock() {
       err.classList.remove('show');
       document.getElementById('pwInput').style.borderColor = '';
     }, 2200);
+  }
+}
+
+// ── MUSIC ─────────────────────────────────────────────────────────
+const audio = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+
+function startMusic() {
+  audio.volume = 0;
+  audio.play().then(() => {
+    musicBtn.classList.add('visible');
+    // fade in volume
+    let v = 0;
+    const fade = setInterval(() => {
+      v = Math.min(v + 0.05, 0.45);
+      audio.volume = v;
+      if (v >= 0.45) clearInterval(fade);
+    }, 100);
+  }).catch(() => {
+    // autoplay blocked — show button muted so user can tap
+    musicBtn.classList.add('visible', 'muted');
+  });
+}
+
+function toggleMusic() {
+  if (audio.paused) {
+    audio.play();
+    musicBtn.classList.remove('muted');
+  } else {
+    audio.pause();
+    musicBtn.classList.add('muted');
   }
 }
 
